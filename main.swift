@@ -319,11 +319,11 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
               end try
             end repeat
             if names is not {} then
-              set {winIDs, winNames} to {id, name} of windows
-              repeat with i from 1 to count winIDs
+              -- one request: separate lists of ids and names can mismatch while a window opens
+              repeat with w in (get properties of windows)
                 repeat with j from 1 to count names
-                  if item j of names is item i of winNames then
-                    set end of ids to {item i of winIDs, j}
+                  if item j of names is name of w then
+                    set end of ids to {id of w, j}
                     exit repeat
                   end if
                 end repeat
@@ -361,7 +361,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             frontMovie = nil
             return
         }
-        guard let now = movies(), enabled || repeatVideo else { return }
+        // A click handled while QuickTime was answering may have started a change already.
+        guard let now = movies(), !advancing, enabled || repeatVideo else { return }
         // Ended = was playing at the last check, now stopped at the very end. A manual pause is ignored.
         let ended = now.first { m in
             lastPlaying[m.path] != nil && !m.playing && !m.looping && m.duration > 0 && m.time >= m.duration - 0.15
@@ -437,19 +438,21 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // QuickTime can't load a new file into an existing window, so put the new window
         // exactly where the old one is, start it, and only then close the old one.
         let done = run("""
-            set {winIDs, winNames, winBounds} to {id, name, bounds} of windows
             set oldID to missing value
             set newID to missing value
-            repeat with i from 1 to count winIDs
-              if \(names(URL(fileURLWithPath: old.path))) contains (item i of winNames) then
-                set oldID to item i of winIDs
-                set oldBounds to item i of winBounds
-              else if \(names(next)) contains (item i of winNames) then
-                set newID to item i of winIDs
+            -- one request: separate lists of ids and names can mismatch while a window opens
+            repeat with w in (get properties of windows)
+              if \(names(URL(fileURLWithPath: old.path))) contains (name of w) then
+                set oldID to id of w
+                set oldBounds to bounds of w
+              else if \(names(next)) contains (name of w) then
+                set newID to id of w
+                set d to document of w
               end if
             end repeat
             if newID is missing value then return false
-            set d to document of window id newID
+            -- never press play on anything but the next video
+            if POSIX path of (file of d as alias) is \(quoted(old.path)) then return false
             if oldID is not missing value and \(!old.presenting) then
               try
                 set {x1, y1, x2, y2} to oldBounds
@@ -464,13 +467,15 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             \(rate > 0 && rate != 1 ? "set rate of d to \(rate)" : "")
             \(old.volume != 1 ? "set audio volume of d to \(old.volume)" : "")
             \(old.muted ? "set muted of d to true" : "")
-            if oldID is not missing value then
+            repeat with od in (get documents)
               try
-                set od to document of window id oldID
-                if POSIX path of (file of od as alias) is \(quoted(old.path)) then close od saving no
+                if POSIX path of (file of od as alias) is \(quoted(old.path)) then
+                  close od saving no
+                  exit repeat
+                end if
               end try
-            end if
-            return true
+            end repeat
+            return playing of d
             """)?.booleanValue ?? false
         guard done else {
             if attempts > 0 {
