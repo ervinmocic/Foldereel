@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Foldereel">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2A55"/><stop offset="1" stop-color="#1B1229"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC65C"/><stop offset="1" stop-color="#FFA632"/></linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <path fill="#E07F1F" d="M214 316a44 44 0 0 1 44-44h158a44 44 0 0 1 33 15l37 42h280a44 44 0 0 1 44 44v200H214z"/>
+  <rect x="214" y="372" width="596" height="396" rx="44" fill="url(#front)"/>
+  <circle cx="512" cy="566" r="172" fill="#241737"/>
+  <g fill="#FFB546"><circle cx="512.0" cy="453.0" r="35"/><circle cx="609.9" cy="509.5" r="35"/><circle cx="609.9" cy="622.5" r="35"/><circle cx="512.0" cy="679.0" r="35"/><circle cx="414.1" cy="622.5" r="35"/><circle cx="414.1" cy="509.5" r="35"/></g>
+  <path fill="#FFF4DF" stroke="#FFF4DF" stroke-width="14" stroke-linejoin="round" d="M490 530L550 566L490 602z"/>
+</svg>

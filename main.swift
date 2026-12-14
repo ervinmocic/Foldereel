@@ -1,7 +1,7 @@
 import AppKit
 import ServiceManagement
 
-// Watches QuickTime Player and opens the next video in the folder when one ends.
+// Foldereel: watches QuickTime Player and opens the next video in the folder when one ends.
 
 let quickTimeID = "com.apple.QuickTimePlayerX"
 
@@ -173,7 +173,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add("Open at Login", #selector(toggleLogin), on: SMAppService.mainApp.status == .enabled, to: menu)
         if let status { menu.addItem(withTitle: status, action: nil, keyEquivalent: "") }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Foldereel", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
 
     @discardableResult
@@ -218,7 +218,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func refresh() {
         overlay.show(enabled: enabled)
         item.button?.image = NSImage(systemSymbolName: enabled ? "forward.end.fill" : "forward.end",
-                                     accessibilityDescription: "QuickTime Autoplay")
+                                     accessibilityDescription: "Foldereel")
     }
 
     func setStatus(_ text: String?) { status = text }
